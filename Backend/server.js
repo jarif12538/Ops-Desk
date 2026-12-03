@@ -19,7 +19,22 @@ const departmentRoutes = require("./routes/Department/departmentRoutes.js");
 
 const app = express();
 
-app.use(cors());
+const frontendOrigins = (process.env.FRONTEND_URL || "*")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const corsOrigin =
+  frontendOrigins.length === 0
+    ? "*"
+    : frontendOrigins.length === 1
+      ? frontendOrigins[0]
+      : frontendOrigins;
+
+app.use(
+  cors({
+    origin: corsOrigin,
+  })
+);
 app.use(express.json());
 
 // ── Connect DB before handling any request (serverless-safe) ────

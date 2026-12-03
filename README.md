@@ -76,6 +76,49 @@ npm run dev
 
 Open the local URL printed by Vite in your terminal. Keep the backend running while using the frontend.
 
+## Deploying the frontend and backend to Vercel
+
+Deploy the backend and frontend as **two separate Vercel projects**. The frontend must call the backend's public Vercel URL; `localhost` only works on your own computer.
+
+### 1. Deploy the backend
+
+1. Import the repository as a Vercel project.
+2. Set **Root Directory** to `Backend`.
+3. Add these environment variables in **Project Settings → Environment Variables** for Production (and Preview if you use preview deployments):
+
+   | Variable | Value |
+   | --- | --- |
+   | `Mongo_URI` | Your MongoDB connection string. Configure the database provider to allow connections from Vercel. |
+   | `JWT_SECRET` | A long, random, private signing secret. |
+   | `FRONTEND_URL` | The deployed frontend origin, e.g. `https://your-frontend.vercel.app` (no trailing slash). Multiple allowed origins can be comma-separated. |
+
+4. Deploy the backend. The backend project includes a Vercel configuration and exports its Express app as a function; Vercel should not need a long-running `npm start` server.
+5. Open the backend deployment's root URL, such as `https://your-backend.vercel.app/`. It should return JSON similar to `{"status":"ok","message":"API is running"}`.
+
+### 2. Deploy the frontend
+
+1. Create a second Vercel project from the same repository.
+2. Set **Root Directory** to `Frontend`.
+3. Add this environment variable for every environment you will deploy:
+
+   | Variable | Value |
+   | --- | --- |
+   | `VITE_API_URL` | The backend URL with `/api`, e.g. `https://your-backend.vercel.app/api`. |
+
+4. Deploy or redeploy the frontend. Vite embeds `VITE_API_URL` into the frontend at **build time**, so changing it in Vercel requires a new deployment.
+
+The API client also accepts the backend origin without `/api` and appends the prefix automatically. Do not set this variable to `localhost` for a hosted frontend.
+
+### 3. Verify the connection
+
+- Confirm the backend health URL returns JSON before testing the frontend.
+- Sign in to the frontend, then open browser developer tools → **Network**. The request should go to `https://your-backend.vercel.app/api/auth/signin` and return JSON.
+- If the request goes to the frontend's Vercel domain or returns an HTML page, check `VITE_API_URL` in the **Frontend** project's settings and redeploy it.
+- If the browser reports a CORS error, set `FRONTEND_URL` in the **Backend** project to the exact frontend origin (scheme and hostname, without a path). For Vercel preview URLs, add the preview origin to the comma-separated list or configure the appropriate environment-specific value, then redeploy the backend.
+- If the backend returns a database error, verify `Mongo_URI`, the MongoDB user's credentials/permissions, and the database provider's network access list. Redeploy after updating backend environment variables.
+
+Use the provided [Backend/.env.example](./Backend/.env.example) and [Frontend/.env.example](./Frontend/.env.example) as local templates. Do not commit real credentials or use example values in production.
+
 ## Available commands
 
 ### Backend (`Backend/`)
