@@ -1,0 +1,131 @@
+backend/
+  server.js              # entry point — starts the server
+  .env                   # secrets (DB connection string, JWT secret) — never committed to git
+  package.json
+  config/
+    db.js                 # MongoDB connection logic
+  models/
+    User.js               # schema: name, email, password (hashed), role
+    Task.js                # schema: title, description, assignedTo, dueDate, status
+  controllers/
+    authController.js      # signup, login logic
+    userController.js      # get all users (admin only)
+    taskController.js      # create task, get tasks, update task status
+  routes/
+    authRoutes.js           # /api/auth/... endpoints
+    userRoutes.js            # /api/users/... endpoints
+    taskRoutes.js             # /api/tasks/... endpoints
+  middleware/
+    authMiddleware.js         # verifies the JWT token, attaches user to request
+    roleMiddleware.js          # checks if req.user.role === "admin"
+
+
+
+
+
+
+GET    /api/
+POST   /api/users/signup
+POST   /api/users/signin
+
+POST   /api/user-management
+GET    /api/user-management
+GET    /api/user-management/admin
+GET    /api/user-management/username/:username
+GET    /api/user-management/:id
+PUT    /api/user-management/:id
+DELETE /api/user-management/:id
+
+
+
+task schedule
+
+POST   http://localhost:3000/api/tasks
+GET    http://localhost:3000/api/tasks
+GET    http://localhost:3000/api/tasks/TASK_ID
+PATCH  http://localhost:3000/api/tasks/TASK_ID/status
+DELETE http://localhost:3000/api/tasks/TASK_ID
+
+Ran command: `find . -maxdepth 4 -not -path '*/.*' -not -path './node_modules*'`
+
+Here is the complete **Backend Structure**:
+
+```text
+Backend/
+├── config/
+│   └── DB.js                                              # MongoDB connection configuration
+├── controllers/
+│   ├── AnnouncementController/
+│   │   └── announcementController.js                      # Announcement CRUD & pinning logic
+│   ├── GroupController/
+│   │   └── groupController.js                             # Team creation, leader assignment & members
+│   ├── TaskCntroller/
+│   │   └── taskController.js                              # Task delegation, status & reassignment
+│   ├── authController.js                                  # Signup & Signin authentication
+│   └── userController.js                                  # Member management, filtering & status toggling
+├── middleware/
+│   ├── authMiddleware.js                                  # JWT token protection middleware
+│   └── roleMiddleware.js                                  # Role-based access control (admin, team_leader, user)
+├── modles/
+│   ├── Announcement/
+│   │   └── announcement.js                                # Mongoose schema for Announcements
+│   ├── Group/
+│   │   └── group.js                                       # Mongoose schema for Teams & Groups
+│   ├── Task/
+│   │   └── task.js                                        # Mongoose schema for Tasks
+│   └── user.js                                            # Mongoose schema for Users & Workers
+├── routes/
+│   ├── Announcement/
+│   │   └── announcementRoutes.js                          # /api/announcements endpoints
+│   ├── Group/
+│   │   └── groupRoutes.js                                 # /api/groups endpoints
+│   ├── Task/
+│   │   └── taskRoutes.js                                  # /api/tasks endpoints
+│   ├── authRoutes.js                                      # /api/auth endpoints (signup/signin)
+│   └── userRoutes.js                                      # /api/user-management endpoints
+├── utils/
+│   └── generateToken.js                                   # JWT token generator utility
+├── .env                                                   # Environment variables (PORT, Mongo_URI, JWT_SECRET)
+├── package.json                                           # Dependencies and npm scripts
+└── server.js                                              # Express app entry point & route registrations
+```
+
+---
+
+### 🌐 Complete API Endpoint Reference
+
+#### 🔑 Authentication (`/api/auth`)
+- `POST /api/auth/signup` — Register new account
+- `POST /api/auth/signin` — Authenticate and receive JWT token
+
+#### 👥 Member Management (`/api/user-management`)
+- `GET /api/user-management` — List all members (supports filters: `?department=`, `?role=`, `?isActive=`, `?group=`)
+- `GET /api/user-management/departments/list` — List all unique departments
+- `GET /api/user-management/:id` — Get single member profile
+- `POST /api/user-management` — Create a new member (Admin only)
+- `PUT /api/user-management/:id` — Update member details (Admin only)
+- `PATCH /api/user-management/:id/toggle-active` — Toggle Active / Inactive status
+- `DELETE /api/user-management/:id` — Remove member (Admin only)
+
+#### 🏢 Teams & Groups (`/api/groups`)
+- `GET /api/groups` — List all teams & member rosters
+- `GET /api/groups/:id` — Get team details
+- `POST /api/groups` — Create a new group (Admin only)
+- `PUT /api/groups/:id` — Update group info (Admin only)
+- `PATCH /api/groups/:id/leader` — Assign/change Team Leader (Admin only)
+- `POST /api/groups/:id/members` — Add member to group (Admin only)
+- `DELETE /api/groups/:id/members/:userId` — Remove member from group (Admin only)
+- `DELETE /api/groups/:id` — Delete group (Admin only)
+
+#### 📋 Task Delegation (`/api/tasks`)
+- `GET /api/tasks` — List tasks (Admin: all | Team Leader: squad tasks | Member: assigned tasks)
+- `GET /api/tasks/:id` — Get task details
+- `POST /api/tasks` — Create/delegate task (Admin or Team Leader)
+- `PUT /api/tasks/:id` — Update task / change status / reassign
+- `DELETE /api/tasks/:id` — Delete task (Admin only)
+
+#### 📢 Announcements (`/api/announcements`)
+- `GET /api/announcements` — View notices (scoped to user's department + org-wide)
+- `POST /api/announcements` — Publish announcement (Admin only)
+- `PATCH /api/announcements/:id/pin` — Toggle pinned status (Admin only)
+- `DELETE /api/announcements/:id` — Remove announcement (Admin only)
